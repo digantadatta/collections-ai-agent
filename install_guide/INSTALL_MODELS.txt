@@ -1,0 +1,414 @@
+COLLECTIONS AI AGENT: WHICH MODEL, WHICH FILE, WHERE IT GOES
+Project: https://github.com/digantadatta/collections-ai-agent
+
+Run every command in PowerShell, inside the project folder (the one that holds run_app.py).
+"Put in" is the place inside that folder. Keep the file names exactly as written.
+The large files were compared with their publishers on 30 November 2026: the SHA256 values are theirs.
+
+To check a downloaded file (compare with its SHA256 below, capital letters do not matter):
+  Get-FileHash "models\llm\Qwen3-4B-Instruct-2507-Q4_K_M.gguf" -Algorithm SHA256
+
+WHAT DO I NEED?
+
+  Part  What                                          Needed for                        Download
+  0     Programs (Python, Git, build tools)           everything                        -
+  1     Python packages                               everything                        -
+  2     Language model (Qwen3 4B)                     everything                        2.5 GB
+  3     Speech recognition (Whisper small)            everything                        0.5 GB
+  4     Speech recognition, graphics card (turbo)     faster, better Hindi (optional)   1.6 GB
+  5     Voices (Piper)                                everything                        0.3 GB
+  6     Talking face (Ditto)                          video calls (optional)            2.3 GB + 2.2 GB packages
+  7     Seeing the surroundings (CLIP)                video calls (optional)            0.2 GB
+  8     Extra Indian voices (Indic-TTS, OpenVoice)    optional                          3.2 GB
+  9     WhatsApp demo calls                           optional                          2 MB
+
+  Short way for voice calls: do parts 0 and 1, then this one command downloads parts 2, 3, 4 and 5 by itself:
+    .\.venv\Scripts\python.exe -m collector.setup_models
+  The links in parts 2 to 5 are for doing it by hand.
+
+====================================================================================================
+PART 0. PROGRAMS
+====================================================================================================
+
+  Python 3.12 (64-bit)        https://www.python.org/downloads/release/python-31210/
+  Git for Windows (+Git LFS)  https://git-scm.com/download/win
+  C++ build tools             https://visualstudio.microsoft.com/visual-cpp-build-tools/
+                              (tick "Desktop development with C++")
+  Vulkan SDK                  https://vulkan.lunarg.com/sdk/home
+                              (only to use the graphics card)
+
+====================================================================================================
+PART 1. THE CODE AND THE PYTHON PACKAGES
+====================================================================================================
+
+  git clone https://github.com/digantadatta/collections-ai-agent.git
+  cd collections-ai-agent
+  py -3.12 -m venv .venv
+  $env:CMAKE_ARGS = "-DGGML_VULKAN=on"
+  .\.venv\Scripts\python.exe -m pip install --no-binary llama-cpp-python "llama-cpp-python==0.3.37"
+  .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+  No graphics card with Vulkan: leave out the $env:CMAKE_ARGS line and set n_gpu_layers: 0 in config.yaml.
+
+====================================================================================================
+PART 2. LANGUAGE MODEL (THE BRAIN)   needed
+====================================================================================================
+
+  Qwen3 4B Instruct 2507, made by the Qwen team (Alibaba Cloud), converted by Unsloth. Licence: Apache-2.0.
+  Page: https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF
+
+  Way A, from this repository (two parts, joined and checked for you):
+    powershell -ExecutionPolicy Bypass -File .\scripts\get_llm.ps1
+  Way B, from Hugging Face:
+
+  Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+    Link   : https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+    Put in : models\llm\Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+    Size   : 2.50 GB (2497281120 bytes)
+    SHA256 : 3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\llm\Qwen3-4B-Instruct-2507-Q4_K_M.gguf" "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+
+====================================================================================================
+PART 3. SPEECH RECOGNITION ON THE PROCESSOR (THE EARS)   needed
+====================================================================================================
+
+  faster-whisper small. Licence: MIT.
+  Page: https://huggingface.co/Systran/faster-whisper-small
+
+  model.bin
+    Link   : https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin
+    Put in : models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\model.bin
+    Size   : 483.5 MB (483546902 bytes)
+    SHA256 : 3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\model.bin" "https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin"
+
+  config.json
+    Link   : https://huggingface.co/Systran/faster-whisper-small/resolve/main/config.json
+    Put in : models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\config.json
+    Size   : 2.4 KB (2370 bytes)
+    SHA256 : b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\config.json" "https://huggingface.co/Systran/faster-whisper-small/resolve/main/config.json"
+
+  tokenizer.json
+    Link   : https://huggingface.co/Systran/faster-whisper-small/resolve/main/tokenizer.json
+    Put in : models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\tokenizer.json
+    Size   : 2.2 MB (2203239 bytes)
+    SHA256 : fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\tokenizer.json" "https://huggingface.co/Systran/faster-whisper-small/resolve/main/tokenizer.json"
+
+  vocabulary.txt
+    Link   : https://huggingface.co/Systran/faster-whisper-small/resolve/main/vocabulary.txt
+    Put in : models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\vocabulary.txt
+    Size   : 459.9 KB (459861 bytes)
+    SHA256 : 34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\whisper\models--Systran--faster-whisper-small\snapshots\536b0662742c02347bc0e980a01041f333bce120\vocabulary.txt" "https://huggingface.co/Systran/faster-whisper-small/resolve/main/vocabulary.txt"
+
+  By hand only: one more tiny file must say which version it is.
+      New-Item -ItemType Directory -Force "models\whisper\models--Systran--faster-whisper-small\refs" | Out-Null
+      Set-Content -NoNewline -Encoding ascii "models\whisper\models--Systran--faster-whisper-small\refs\main" "536b0662742c02347bc0e980a01041f333bce120"
+
+====================================================================================================
+PART 4. SPEECH RECOGNITION ON THE GRAPHICS CARD   optional
+====================================================================================================
+
+  whisper.cpp large-v3-turbo. Licence: MIT. Without it the app uses part 3.
+  Page: https://huggingface.co/ggerganov/whisper.cpp
+
+  ggml-large-v3-turbo.bin
+    Link   : https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+    Put in : models\whisper_gpu\ggml-large-v3-turbo.bin
+    Size   : 1.62 GB (1624555275 bytes)
+    SHA256 : 1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\whisper_gpu\ggml-large-v3-turbo.bin" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin"
+
+  It also needs native\_pywhispercpp.cp312-win_amd64.pyd, which you build yourself: see native\README.txt.
+    Source: https://pypi.org/project/pywhispercpp/1.5.1/
+
+====================================================================================================
+PART 5. VOICES (THE MOUTH)   needed
+====================================================================================================
+
+  Piper voices. Each voice is two files, .onnx and .onnx.json, next to each other.
+  Page: https://huggingface.co/rhasspy/piper-voices
+
+  en_GB-vctk-medium.onnx   (English, Rohit and Riya)
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/en_GB-vctk-medium.onnx
+    Put in : models\piper\en_GB-vctk-medium.onnx
+    Size   : 77.0 MB (76972979 bytes)
+    SHA256 : fc3d92d266b1a6c03af2a38215e0eee430ca7fb360f641d7c3dcb17c7670c0f3
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\en_GB-vctk-medium.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/en_GB-vctk-medium.onnx"
+
+  en_GB-vctk-medium.onnx.json
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/en_GB-vctk-medium.onnx.json
+    Put in : models\piper\en_GB-vctk-medium.onnx.json
+    Size   : 8.1 KB (8061 bytes)
+    SHA256 : 8cc5a7678bf893c35cb6fde5d0812fb7e2b63e1eef54db250afd525277471f2d
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\en_GB-vctk-medium.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/en_GB-vctk-medium.onnx.json"
+
+  hi_IN-pratham-medium.onnx   (Hindi, Rohit)
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx
+    Put in : models\piper\hi_IN-pratham-medium.onnx
+    Size   : 63.5 MB (63516050 bytes)
+    SHA256 : 169964b0871667f6793416d4b35e97357a68ba1ad01df8580c28048989ee7693
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\hi_IN-pratham-medium.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx"
+
+  hi_IN-pratham-medium.onnx.json
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json
+    Put in : models\piper\hi_IN-pratham-medium.onnx.json
+    Size   : 5.0 KB (4970 bytes)
+    SHA256 : b68edd2cd7950dd436314013b7cd12e9699e5a3f6fe5af5af94294cf6aa7b9fd
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\hi_IN-pratham-medium.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json"
+
+  hi_IN-priyamvada-medium.onnx   (Hindi, Riya)
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx
+    Put in : models\piper\hi_IN-priyamvada-medium.onnx
+    Size   : 63.5 MB (63516050 bytes)
+    SHA256 : aa63bcf2cd493b55a450f280e23cf77f03afc9af7015e6e5acd43b652f166c88
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\hi_IN-priyamvada-medium.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx"
+
+  hi_IN-priyamvada-medium.onnx.json
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx.json
+    Put in : models\piper\hi_IN-priyamvada-medium.onnx.json
+    Size   : 5.0 KB (4973 bytes)
+    SHA256 : 5efc0ccf7529f3528996d46e0fac1f969f681d44a8e55bfa6236ff8841b5d52d
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\hi_IN-priyamvada-medium.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx.json"
+
+  bn_BD-google-medium.onnx   (Bengali, Rohit and Riya)
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx
+    Put in : models\piper\bn_BD-google-medium.onnx
+    Size   : 76.8 MB (76782515 bytes)
+    SHA256 : 825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\bn_BD-google-medium.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx"
+
+  bn_BD-google-medium.onnx.json
+    Link   : https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx.json
+    Put in : models\piper\bn_BD-google-medium.onnx.json
+    Size   : 6.6 KB (6556 bytes)
+    SHA256 : d33f871f293f8351498884ee61b23eba39daf92e760e997d7532d819258788fb
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\piper\bn_BD-google-medium.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/bn/bn_BD/google/medium/bn_BD-google-medium.onnx.json"
+
+  Parts 0 to 5 are enough for voice calls. Check and start:
+    .\.venv\Scripts\python.exe -m pytest
+    .\.venv\Scripts\python.exe run_app.py
+
+====================================================================================================
+PART 6. TALKING FACE   optional, for video calls
+====================================================================================================
+
+  Ditto (Ant Group). Code: Apache-2.0, already in video\engine\ditto. The page for the models names no licence.
+  Page: https://huggingface.co/digital-avatar/ditto-talkinghead
+  Code: https://github.com/antgroup/ditto-talkinghead
+
+  6a. Models
+
+  v0.4_hubert_cfg_pytorch.pkl
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_cfg/v0.4_hubert_cfg_pytorch.pkl
+    Put in : models\video\ditto_cfg\v0.4_hubert_cfg_pytorch.pkl
+    Size   : 31.0 KB (31002 bytes)
+    SHA256 : 8e4c9ecb8dbb5aa4d22cb3f9b2c6ceabc62499b04af5fe074826d5b1044c4146
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_cfg\v0.4_hubert_cfg_pytorch.pkl" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_cfg/v0.4_hubert_cfg_pytorch.pkl"
+
+  hubert_streaming_fix_kv.onnx
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/aux_models/hubert_streaming_fix_kv.onnx
+    Put in : models\video\ditto_pytorch\aux_models\hubert_streaming_fix_kv.onnx
+    Size   : 1.46 GB (1460740880 bytes)
+    SHA256 : 04cd6c7c388aaf99cdea8d4599cefede9930e60d6051abd5a33c791aeb931697
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\aux_models\hubert_streaming_fix_kv.onnx" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/aux_models/hubert_streaming_fix_kv.onnx"
+
+  landmark203.onnx
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/aux_models/landmark203.onnx
+    Put in : models\video\ditto_pytorch\aux_models\landmark203.onnx
+    Size   : 114.7 MB (114666491 bytes)
+    SHA256 : 31d22a5041326c31f19b78886939a634a5aedcaa5ab8b9b951a1167595d147db
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\aux_models\landmark203.onnx" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/aux_models/landmark203.onnx"
+
+  face_landmarker.task
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/aux_models/face_landmarker.task
+    Put in : models\video\ditto_pytorch\aux_models\face_landmarker.task
+    Size   : 3.8 MB (3758596 bytes)
+    SHA256 : 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\aux_models\face_landmarker.task" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/aux_models/face_landmarker.task"
+
+  appearance_extractor.pth
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/appearance_extractor.pth
+    Put in : models\video\ditto_pytorch\models\appearance_extractor.pth
+    Size   : 3.4 MB (3387959 bytes)
+    SHA256 : 5279bb8654293dbdf327030b397f107237dd9212fb11dd75b83dfb635211ceb5
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\models\appearance_extractor.pth" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/appearance_extractor.pth"
+
+  decoder.pth
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/decoder.pth
+    Put in : models\video\ditto_pytorch\models\decoder.pth
+    Size   : 221.8 MB (221813590 bytes)
+    SHA256 : 4780afc7909a9f84e24c01d73b31a555ef651521a1fe3b2429bd04534d992aee
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\models\decoder.pth" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/decoder.pth"
+
+  lmdm_v0.4_hubert.pth
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/lmdm_v0.4_hubert.pth
+    Put in : models\video\ditto_pytorch\models\lmdm_v0.4_hubert.pth
+    Size   : 191.2 MB (191247715 bytes)
+    SHA256 : 40ef5aa80b76e9fc45a0f606cdd507bbeb09d3d078b016ac61fc47e369be8c94
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\models\lmdm_v0.4_hubert.pth" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/lmdm_v0.4_hubert.pth"
+
+  motion_extractor.pth
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/motion_extractor.pth
+    Put in : models\video\ditto_pytorch\models\motion_extractor.pth
+    Size   : 112.5 MB (112545506 bytes)
+    SHA256 : 251e6a94ad667a1d0c69526d292677165110ef7f0cf0f6d199f0e414e8aa0ca5
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\models\motion_extractor.pth" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/motion_extractor.pth"
+
+  stitch_network.pth
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/stitch_network.pth
+    Put in : models\video\ditto_pytorch\models\stitch_network.pth
+    Size   : 2.4 MB (2393098 bytes)
+    SHA256 : 3652d5a3f95099141a56986aaddec92fadf0a73c87a20fac9a2c07c32b28b611
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\models\stitch_network.pth" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/stitch_network.pth"
+
+  warp_network.pth
+    Link   : https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/warp_network.pth
+    Put in : models\video\ditto_pytorch\models\warp_network.pth
+    Size   : 182.2 MB (182180086 bytes)
+    SHA256 : 2f61a6f265fe344f14132364859a78bdbbc2068577170693da57fb96d636e282
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\ditto_pytorch\models\warp_network.pth" "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_pytorch/models/warp_network.pth"
+
+  6b. Its own Python, with PyTorch for AMD graphics cards on Windows (ROCm 7.2.1)
+  Page:  https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/
+  Guide: https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/windows/install-pytorch.html
+  Supported cards and the driver you need are in that guide. Run one after the other:
+
+    py -3.12 -m venv video\venv
+    $r = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1"
+    .\video\venv\Scripts\python.exe -m pip install "$r/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl" "$r/rocm_sdk_devel-7.2.1-py3-none-win_amd64.whl" "$r/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl" "$r/rocm-7.2.1.tar.gz"
+    .\video\venv\Scripts\python.exe -m pip install "$r/torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl" "$r/torchvision-0.24.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl"
+    .\video\venv\Scripts\python.exe -m pip install --only-binary :all: numpy==2.5.5 scipy==1.18.1 mediapipe==1.2.3 onnxruntime==1.32.0 onnx==1.23.2 einops==0.8.2 pillow==13.0.0 tokenizers==0.23.3
+
+  Only tried on an AMD RX 9060 XT. An NVIDIA card would need NVIDIA's PyTorch instead; nobody has tried that here.
+  Afterwards the "Video call" switch in the app can be turned on.
+
+====================================================================================================
+PART 7. SEEING THE SURROUNDINGS   optional, for video calls
+====================================================================================================
+
+  CLIP ViT-B/32. Without it the agent still notices the face, but not the room.
+  Page: https://huggingface.co/Xenova/clip-vit-base-patch32
+
+  vision_model_quantized.onnx
+    Link   : https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/onnx/vision_model_quantized.onnx
+    Put in : models\video\clip\vision_model_quantized.onnx
+    Size   : 89.1 MB (89117001 bytes)
+    SHA256 : 583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\clip\vision_model_quantized.onnx" "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/onnx/vision_model_quantized.onnx"
+
+  text_model_quantized.onnx
+    Link   : https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/onnx/text_model_quantized.onnx
+    Put in : models\video\clip\text_model_quantized.onnx
+    Size   : 64.5 MB (64504507 bytes)
+    SHA256 : 73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\clip\text_model_quantized.onnx" "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/onnx/text_model_quantized.onnx"
+
+  tokenizer.json
+    Link   : https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/tokenizer.json
+    Put in : models\video\clip\tokenizer.json
+    Size   : 2.2 MB (2224119 bytes)
+    SHA256 : f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\video\clip\tokenizer.json" "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/tokenizer.json"
+
+====================================================================================================
+PART 8. EXTRA INDIAN VOICES   optional, off by default
+====================================================================================================
+
+  8a. AI4Bharat Indic-TTS. Page: https://github.com/AI4Bharat/Indic-TTS  (release v1-checkpoints-release)
+  The zips are not used as they are: a script makes small files out of them. It needs the Python of 8c.
+
+  en+hi.zip   (after 8c)
+    Link   : https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/en%2Bhi.zip
+    Size   : 1.54 GB (1535189785 bytes)
+    Command:
+      curl.exe -L --fail -o "en+hi.zip" "https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/en%2Bhi.zip"
+      .\voice\venv\Scripts\python.exe voice\engine\prepare_models.py "en+hi.zip" "models\voice\indic\enhi"
+    Makes  : models\voice\indic\enhi\fastpitch.pt, hifigan.pt, meta.json   (then the zip can be deleted)
+
+  bn.zip   (after 8c)
+    Link   : https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/bn.zip
+    Size   : 1.51 GB (1512955815 bytes)
+    Command:
+      curl.exe -L --fail -o "bn.zip" "https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/bn.zip"
+      .\voice\venv\Scripts\python.exe voice\engine\prepare_models.py "bn.zip" "models\voice\indic\bn"
+    Makes  : models\voice\indic\bn\fastpitch.pt, hifigan.pt, meta.json   (then the zip can be deleted)
+
+  8b. OpenVoice V2 tone converter. Licence: MIT. Page: https://huggingface.co/myshell-ai/OpenVoiceV2
+
+  checkpoint.pth
+    Link   : https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter/checkpoint.pth
+    Put in : models\voice\openvoice_v2\checkpoint.pth
+    Size   : 131.3 MB (131320490 bytes)
+    SHA256 : 9652c27e92b6b2a91632590ac9962ef7ae2b712e5c5b7f4c34ec55ee2b37ab9e
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\voice\openvoice_v2\checkpoint.pth" "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter/checkpoint.pth"
+
+  config.json
+    Link   : https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter/config.json
+    Put in : models\voice\openvoice_v2\config.json
+    Size   : 0.8 KB (838 bytes)
+    SHA256 : 9dfff60350b8c63f2c664efd92a61b2516efb22671466960f0e5dfebd881fa47
+    Command:
+      curl.exe -L --fail --create-dirs -o "models\voice\openvoice_v2\config.json" "https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter/config.json"
+
+  8c. Its own Python, on the processor
+    py -3.12 -m venv voice\venv
+    .\voice\venv\Scripts\python.exe -m pip install numpy==2.5.5 torch==2.15.0
+
+  8d. The agent's own voice: a few WAV clips of 3 to 5 seconds (22050 Hz, mono) in voice\refs\male and voice\refs\female.
+      They are not in the repository. Use only a voice whose owner has agreed to it.
+
+  8e. Switch it on: in config.yaml, under models: tts:, add   engine: "indic"
+
+====================================================================================================
+PART 9. WHATSAPP DEMO CALLS   optional. Only to people who agreed to the call
+====================================================================================================
+
+  Virtual microphone, VB-CABLE    https://vb-audio.com/Cable/
+    unzip, then run VBCABLE_Setup_x64.exe as administrator and restart the PC
+  Virtual camera, Unity Capture   https://github.com/schellingb/UnityCapture
+    Code > Download ZIP, unzip, then run Install\Install.bat as administrator
+
+====================================================================================================
+IF SOMETHING IS MISSING
+====================================================================================================
+
+  "Setup needed" at the top of the app   press "Set up models...": it lists and downloads what parts 2 to 5 lack
+  Video call switch stays off            a file of part 6 is missing, or video\venv is not made
+  curl says error 404 or 22              copy the link into a browser and look at the page named in that part
+  The app does not start                 read data\app.log
+
+WHAT WAS TRIED
+  Compared with the publishers: every file above with a SHA256. The Indic-TTS zips: only that the links work.
+  Not tried: installing everything from the start on a new PC.
+  Never commit models\ or data\ to Git.

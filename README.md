@@ -78,6 +78,9 @@ You need **Windows 10 or 11**, **Python 3.12**, and [**Git for Windows**](https:
 LFS). To build the language-model library you also need the Visual Studio Build Tools with C++, and for the graphics card the
 [Vulkan SDK](https://vulkan.lunarg.com/). It was built and run on an AMD RX 9060 XT (16 GB) with a Ryzen 5 5500.
 
+**Every model file with its link, size, checksum and the folder it goes in:**
+[install_guide/INSTALL_MODELS.txt](install_guide/INSTALL_MODELS.txt). The short way for voice calls is below.
+
 **1. Get the code**
 
 ```powershell
@@ -121,8 +124,8 @@ missing, so it also fetches the language model if step 3 was not possible.
 | Missing | Without it | How to get it |
 |---|---|---|
 | `native\_pywhispercpp*.pyd` (Whisper on the graphics card) | Speech recognition runs on the CPU, slower | Build it: `native\README.txt` |
-| `video\venv`, `models\video` (talking face, about 10 GB) | Voice calls only; the Video call switch stays off | Ditto's published models and PyTorch for your card, see `THIRD_PARTY.md`. There is no installer yet |
-| `voice\venv`, `voice\refs`, `models\voice` (extra Indian voices) | The Piper voices are used | Not published |
+| `video\venv`, `models\video` (talking face, about 10 GB) | Voice calls only; the Video call switch stays off | `install_guide\INSTALL_MODELS.txt`, parts 6 and 7 |
+| `voice\venv`, `voice\refs`, `models\voice` (extra Indian voices) | The Piper voices are used | `install_guide\INSTALL_MODELS.txt`, part 8. The clips in `voice\refs` are not published |
 | `data\` (customers, recordings, logs) | Starts with five made-up customers | Never committed: it would be people's private data |
 
 ## Run
@@ -233,6 +236,7 @@ voice\engine\     the extra-voices helper (its own Python)
 native\           how to build Whisper for the graphics card
 assets\           pictures and icon
 docs\images\      the pictures above
+install_guide\    INSTALL_MODELS.txt: every model file, its link and where it goes
 config.yaml       all settings
 run_app.py        starts the app
 models\  data\    made on your PC, never committed
