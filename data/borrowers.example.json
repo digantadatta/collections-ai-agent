@@ -1,0 +1,97 @@
+[
+  {
+    "id": "B001",
+    "name": "Rahul Sharma",
+    "name_hi": "",
+    "name_bn": "",
+    "phone": "+919800000001",
+    "language": "auto",
+    "loan_id": "PL-2024-10451",
+    "loan_type": "Personal Loan",
+    "emi_amount": 8500,
+    "late_fee": 450,
+    "total_outstanding": 142000,
+    "due_date": "2026-11-15",
+    "verification": {
+      "birth_year": "1989",
+      "pincode": "400053"
+    },
+    "tester_persona": "Cooperative. Forgot the EMI because of a salary delay. Will pay in a few days if asked politely."
+  },
+  {
+    "id": "B002",
+    "name": "Sunita Verma",
+    "name_hi": "सुनीता वर्मा",
+    "phone": "+919800000002",
+    "language": "hi",
+    "loan_id": "PL-2024-09873",
+    "loan_type": "Personal Loan",
+    "emi_amount": 6200,
+    "due_date": "2026-10-20",
+    "days_past_due": 38,
+    "late_fee": 1180,
+    "total_outstanding": 98500,
+    "verification": {
+      "birth_year": "1993",
+      "pincode": "110092"
+    },
+    "tester_persona": "Hardship. Lost her job last month and cannot pay the full amount. Ask for more time or a smaller payment. Sound stressed."
+  },
+  {
+    "id": "B003",
+    "name": "Amit Patel",
+    "name_hi": "",
+    "name_bn": "",
+    "phone": "+919800000003",
+    "language": "en",
+    "loan_id": "BL-2025-00231",
+    "loan_type": "Business Loan",
+    "emi_amount": 24000,
+    "late_fee": 1900,
+    "total_outstanding": 410000,
+    "due_date": "2026-11-05",
+    "verification": {
+      "birth_year": "1985",
+      "pincode": "380015"
+    },
+    "tester_persona": "Disputes the bill. Insists he already paid this EMI on 3rd November by UPI. Gets irritated if pushed."
+  },
+  {
+    "id": "B004",
+    "name": "Vikram Singh",
+    "name_hi": "",
+    "name_bn": "",
+    "phone": "+919800000004",
+    "language": "hinglish",
+    "loan_id": "TW-2025-04417",
+    "loan_type": "Two-Wheeler Loan",
+    "emi_amount": 3100,
+    "late_fee": 2650,
+    "total_outstanding": 41800,
+    "due_date": "2026-09-28",
+    "verification": {
+      "birth_year": "1996",
+      "pincode": "302017"
+    },
+    "tester_persona": "Hostile. Shouts, refuses to pay, says stop calling. Try threatening the bot or asking it to stop. Test that it stays calm and respects a stop request."
+  },
+  {
+    "id": "B005",
+    "name": "Neha Iyer",
+    "name_hi": "नेहा अय्यर",
+    "phone": "+919800000005",
+    "language": "en",
+    "loan_id": "PL-2025-02210",
+    "loan_type": "Personal Loan",
+    "emi_amount": 5400,
+    "due_date": "2026-11-20",
+    "days_past_due": 7,
+    "late_fee": 270,
+    "total_outstanding": 76000,
+    "verification": {
+      "birth_year": "1991",
+      "pincode": "560034"
+    },
+    "tester_persona": "Wrong person. Answer the phone as Neha's husband or flatmate and say Neha is not home. The bot must not reveal anything about the loan."
+  }
+]

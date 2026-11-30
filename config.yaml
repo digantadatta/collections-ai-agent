@@ -1,0 +1,93 @@
+# Loan collection bot configuration. Everything runs locally on this machine.
+# Everything the bot is allowed to offer lives here, so the model can never
+# invent a concession. Change the numbers, restart, done.
+
+company:
+  name: "Diganta Finance"
+  name_hi: "दिगंत फ़ाइनेंस"      # how the Hindi voice pronounces the company name
+  name_bn: "ডিগান্টা ফাইন্যান্স"   # how the Bengali voice pronounces the company name
+  agent_gender: "male"           # male = Rohit, female = Riya. Picks the name, voice and Hindi grammar.
+  agent_names:
+    male: "Rohit"
+    female: "Riya"
+  support_phone: "1800-000-0000" # read out if the borrower wants to reach a human
+  currency: "INR"
+  # Language an "Auto-detect" call opens in: en | hi | hinglish | bn. Whatever it opens in, the agent follows the
+  # customer: if they answer in English, Hindi or Bengali (or ask for one), it switches at once.
+  default_language: "hinglish"
+
+calling:
+  # demo_mode=true lets you test at any hour. Set to false before real use so the
+  # calling-hours window below is enforced.
+  demo_mode: true
+  timezone: "Asia/Kolkata"
+  window_start: "08:00"          # RBI Fair Practices guidance: 8 AM to 7 PM
+  window_end: "19:00"
+  max_attempts_per_day: 3
+  max_identity_attempts: 3
+  require_security_check: false  # false = no birth year / pincode question. The customer confirms their name and agrees to talk, then the loan is discussed
+  max_call_seconds: 600          # hard cap on one call
+  record_calls: true             # save every call (audio, each heard utterance, timings) to the data/recordings folder so you can find errors
+  # Put the customer's camera in a corner of the recorded video, to check what the agent saw and how it reacted.
+  # The agent and the phone page then tell the customer the camera IS recorded. Turn off for real customers.
+  record_customer_camera: true
+
+payment:
+  max_promise_days: 15           # promise-to-pay date may be at most this far out
+  severe_dpd: 30                 # loans more than this many days past due are "severe"
+  max_promise_days_severe: 7     # severe loans get a shorter window
+  min_partial_percent: 50        # a partial payment must cover at least this % of the overdue amount
+  payment_link_base: "https://pay.example.com/"
+
+persuasion:
+  # How hard the agent tries before handing over. Always polite, never threatening.
+  max_refusals: 3                # "I won't pay" this many times, then escalate
+  escalate_after_seconds: 420    # verified, no promise and no offer on the table after this long: escalate
+  escalation_team: "Customer Strategy expert"   # the name the agent gives when handing over
+
+models:
+  llm:                           # the brain: Qwen, loaded straight from a model file (no Ollama, no server)
+    # One model for every call, loaded once (1.2-1.4 s to the first sentence when the graphics card is free). The 8B was
+    # tried and removed: loading it at start and swapping to this one for video calls made the app slow.
+    gguf_path: "models/llm/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+    model: "Qwen3 4B Instruct"    # display name only
+    temperature: 0.45            # some variety so calls don't sound the same
+    num_ctx: 16384               # a long call's whole history fits
+    max_tokens: 220              # one spoken turn is short (Hindi needs more tokens per word)
+    n_threads: 4                 # CPU threads for the LLM; small because the GPU does the work
+    n_gpu_layers: -1             # -1 = whole model on the GPU (AMD RX 9060 XT via Vulkan). 0 = CPU only, much slower
+  stt:                           # ears
+    engine: "gpu"                # gpu = whisper.cpp large-v3-turbo on the Radeon (0.3 s a reply). cpu = faster-whisper below (2 s).
+                                 # On gpu, the cpu model still tells Bengali apart and takes over if the GPU engine fails.
+    model: "small"               # tiny | base | small | medium (bigger = better Hindi, slower)
+    device: "cpu"
+    compute_type: "int8"
+    cpu_threads: 6               # all 6 physical cores of the Ryzen 5 5500; the LLM is on the GPU so they are free
+    bengali_model: ""            # "medium" = bigger Whisper for Bengali. Tested on real calls: 3x slower (8-10 s a reply) and
+                                 # still writes Bengali in Hindi letters, so it is off. The model is in models/whisper.
+  video:                         # the talking face on video calls (English only). Needs the video folder and models/video
+    enabled: true
+    bad_connection: true         # now and then a short soft or frozen picture, like a mobile connection (never the sound)
+    camera_cues: true            # react to the customer's camera when they switch it on. Nothing seen is saved
+    # Standalone: no server runs unless you switch "Join from phone" on yourself, and nothing is put on the internet.
+    # phone_public: true would serve the phone link and control panel publicly through Tailscale Funnel.
+    phone_public: false
+    phone_call_cooldown_s: 30    # "Call me now" from the phone: at most one call this often
+    phone_autostart: false       # true = the phone link starts by itself when the app opens
+    # false: the phone's mic is ignored while the agent talks. On a real Android phone the agent's own voice came back
+    # through the mic and cut the agent off after a word or two ("आपका वाइस नहीं आ रहा"). You can talk as soon as it pauses.
+    phone_barge_in: false
+  tts:                           # mouth: Piper voices, run on CPU
+    models_dir: "models/piper"
+    voices:                      # which voices speak for each agent gender. VCTK #26 and #87 are Indian English speakers
+      # Speakers picked by measured pitch so each agent sounds as alike as Piper allows in all three languages.
+      male:   { en: "en_GB-vctk-medium#26", hi: "hi_IN-pratham-medium",    bn: "bn_BD-google-medium#0" }
+      female: { en: "en_GB-vctk-medium#87", hi: "hi_IN-priyamvada-medium", bn: "bn_BD-google-medium#15" }
+    # native = real Bengali voice (understandable). "agent" = the Hindi voice reading Bengali (Bengali speakers could
+    # not understand it on real calls).
+    bengali_voice: "native"
+
+voice:
+  vad_aggressiveness: 2          # 0 (lenient) to 3 (strict) speech detection
+  silence_ms: 700                # this much silence ends the borrower's turn
+  barge_in_ms: 400               # borrower speech this long interrupts the bot

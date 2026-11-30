@@ -1,0 +1,37 @@
+# Python environments (rebuilt with requirements.txt / the setup scripts)
+.venv/
+venv/
+video/venv/
+voice/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Built app
+build/
+dist/
+*.spec
+*.lnk
+
+# Downloaded models (many GB; "Set up models" in the app downloads them)
+models/
+
+# Everything the app writes while it runs: call recordings (customers' voices and camera), customers, call logs,
+# the phone link's certificate private key, join codes and control-panel password. Never commit these.
+data/*
+# ...except the sample customers a fresh copy starts with
+!data/borrowers.example.json
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Third-party driver installers (download them from their makers; VB-CABLE may not be redistributed)
+video/drivers/
+
+# Compiled on this PC (rebuild it: native/README.txt). Without it speech recognition runs on the CPU
+native/*.pyd
+
+# Voice reference recordings: where they came from is not recorded, so they are not published
+voice/refs/
