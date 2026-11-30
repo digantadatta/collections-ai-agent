@@ -1,53 +1,251 @@
-# Collections Voice Agent (fully local, one customer at a time)
+# Collections AI Agent
 
-A Windows desktop app. An AI agent phones **one customer at a time** to collect an overdue EMI. You play the
-customer using your laptop's microphone and speakers. There is no phone network, no browser and no web server,
-and nothing leaves your computer.
+A Windows desktop app in which an AI agent talks to **one customer at a time** about an overdue EMI: by **voice**, or on a
+**video call** with a talking face that can also **see the customer's camera**. It speaks **English, Hindi, Hinglish and
+Bengali**. The language model, the speech recognition and the voices all run on your own PC.
 
-The agent is **Rohit** (male voice) or **Riya** (female voice) from **Diganta Finance**. Switch at the top of the window.
-Each caller has a picture (`assets\caller_rohit.png`, `assets\caller_riya.png`) that shows on the incoming-call
-screen and during the call.
+![The app](docs/images/app.png)
 
-## Run it
+| Voice call | Video call |
+|---|---|
+| ![Voice call](docs/images/voice_call.png) | ![Video call](docs/images/video_call.png) |
 
-Double-click **`Collections Voice Agent`** (the shortcut in this folder). It starts
-`dist\CollectionsVoiceAgent\CollectionsVoiceAgent.exe`, whose `models\` and `data\` folders are links to the ones in
-this folder, so the exe and the source share the same models, customers and call history. (The exe has its own
-`config.yaml` next to it.) Delete `dist\` from Explorer if you ever need to, since that removes only the links, not
-your models or data.
+<p align="center"><img src="docs/images/incoming_call.png" width="240" alt="Incoming call"></p>
 
-Or run from source, in PowerShell from this folder:
+<sub>The customers in the pictures are made up (`data/borrowers.example.json`). The agent's lines come from the model; the
+customer's lines were typed in. The video picture is laid out from a still of the generated face. The agents' faces are not
+photographs of anyone, and are marked "AI".</sub>
+
+**Contents:** [What it does](#what-it-does) · [How it works](#how-it-works) · [Install](#install) · [Run](#run) ·
+[Work on the code: pull, edit, push](#work-on-the-code-pull-edit-push) · [Folder layout](#folder-layout) ·
+[Details](#the-flow) · [Honest limits](#honest-limits)
+
+## What it does
+
+| | |
+|---|---|
+| **Voice** | Hears the customer, thinks and answers in speech, follows a language switch, can be interrupted (headphones) |
+| **Video** | A talking face, lip-synced to the agent's speech (Rohit or Riya) |
+| **Vision** | With the customer's camera on, reacts to what it sees (present or away, mood, surroundings) |
+| **Negotiation** | Today first, then part payment, then a date within the limit. Amounts and dates are checked by code |
+| **Empathy** | Hardship, bereavement, distress and "stop calling" are recognised, and the pressure stops |
+| **Guardrails** | Every sentence is screened before it is spoken. Never threatens, never claims to be human |
+| **Records** | Each call saved with transcript and timings, the promise to pay and the next follow-up date |
+| **Demo calls** | On the PC, from a phone browser, or through WhatsApp to people who agreed to it (the last two are off by default) |
+
+## How it works
+
+One turn of a call:
+
+```mermaid
+flowchart LR
+    A[Customer speaks] --> B[Voice activity detection]
+    B --> C[Whisper<br/>speech to text]
+    C --> D{"Signals in code:<br/>grief, abuse, stop,<br/>already paid"}
+    D -->|special case| E[Fixed, safe step]
+    D -->|"amount, date, yes or no"| F[Negotiation in code]
+    D -->|conversation| G[Qwen3 4B<br/>llama.cpp]
+    E --> H[Guardrails<br/>check every sentence]
+    F --> H
+    G --> H
+    H --> I[Piper<br/>text to speech]
+    I --> J[Speaker]
+    I --> K[Talking face<br/>on video calls]
+    L[Customer's camera] -.->|cues| D
+```
+
+One call:
+
+```mermaid
+flowchart TD
+    S[Trigger call] --> P{"Allowed now?<br/>hours, attempts,<br/>do-not-call"}
+    P -->|no| X[No call]
+    P -->|yes| R[Rings] --> O[Says it is a virtual assistant<br/>and that the call is recorded]
+    O --> Q{Right person?}
+    Q -->|no| W[Says nothing about the loan, ends]
+    Q -->|yes| C{Good time to talk?}
+    C -->|no| B[Callback noted]
+    C -->|yes| D[States what is due, asks for today]
+    D --> N[Negotiates amount and date]
+    N -->|agreed| V[Reads it back, customer confirms] --> T["Promise saved, link sent (simulated)"]
+    N -->|"hardship, dispute, wants a person"| H[Handed to a person]
+    N -->|stop calling| Z[Do-not-call list]
+```
+
+## Install
+
+You need **Windows 10 or 11**, **Python 3.12**, and [**Git for Windows**](https://git-scm.com/download/win) (it includes Git
+LFS). To build the language-model library you also need the Visual Studio Build Tools with C++, and for the graphics card the
+[Vulkan SDK](https://vulkan.lunarg.com/). It was built and run on an AMD RX 9060 XT (16 GB) with a Ryzen 5 5500.
+
+**1. Get the code**
+
+```powershell
+git clone https://github.com/digantadatta/collections-ai-agent.git
+cd collections-ai-agent
+```
+
+**2. Make the Python environment and install the packages** (lines 2 and 3 build the language-model library for the graphics
+card and take several minutes)
+
+```powershell
+py -3.12 -m venv .venv
+$env:CMAKE_ARGS = "-DGGML_VULKAN=on"
+.\.venv\Scripts\python.exe -m pip install --no-binary llama-cpp-python "llama-cpp-python==0.3.37"
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+No suitable graphics card? Leave out the `$env:CMAKE_ARGS` line and set `n_gpu_layers: 0` in `config.yaml`. It is much slower.
+
+**3. Get the language model** (Qwen3 4B, 2.5 GB, stored in this repository on the `llm-weights` branch)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\get_llm.ps1
+```
+
+**4. Get the speech models** (Whisper and the Piper voices, about 2.5 GB, from Hugging Face). This downloads only what is
+missing, so it also fetches the language model if step 3 was not possible.
+
+```powershell
+.\.venv\Scripts\python.exe -m collector.setup_models
+```
+
+**5. Check it.** 733 tests should pass. They need no models, microphone or graphics card.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+### Not in the repository
+
+| Missing | Without it | How to get it |
+|---|---|---|
+| `native\_pywhispercpp*.pyd` (Whisper on the graphics card) | Speech recognition runs on the CPU, slower | Build it: `native\README.txt` |
+| `video\venv`, `models\video` (talking face, about 10 GB) | Voice calls only; the Video call switch stays off | Ditto's published models and PyTorch for your card, see `THIRD_PARTY.md`. There is no installer yet |
+| `voice\venv`, `voice\refs`, `models\voice` (extra Indian voices) | The Piper voices are used | Not published |
+| `data\` (customers, recordings, logs) | Starts with five made-up customers | Never committed: it would be people's private data |
+
+## Run
 
 ```powershell
 .\.venv\Scripts\python.exe run_app.py
 ```
 
-All models are already in `models\` (Qwen in `models\llm\`, Whisper in `models\whisper\`, voices in
-`models\piper\`). If one is missing, press **Set up models…** and then **Download missing models**.
-There is no Ollama and no server: the language model is loaded straight into the app.
+1. Pick a customer on the left, or fill in a new one.
+2. Choose the agent (Rohit or Riya), the language, and voice or video.
+3. Press **Trigger call**, then **Accept** in the window that rings: you play the customer. Headphones work best.
+4. When it ends, the result shows on screen and the recording is under **Recordings**.
 
-The work is split between the GPU and the CPU so each does what it is best at:
+If the top says *Setup needed*, press **Set up models…**. Problems are written to `data\app.log`.
 
-| Part | What | Runs on |
-|---|---|---|
-| Brain | Qwen3 4B Instruct 2507 (a `.gguf` file in `models\llm\`), loaded inside the app with llama.cpp | GPU: AMD Radeon RX 9060 XT through Vulkan, all layers (`n_gpu_layers: -1`) |
-| Ears | faster-whisper `small`, Hindi + English | CPU, 6 cores (`models.stt.cpu_threads`) |
-| Mouth | Piper voices, Hindi + English, male and female | CPU |
+## Work on the code: pull, edit, push
 
-`data\app.log` says on every start whether the model loaded with GPU offload.
+`main` should always work. Make each change on a branch of its own and merge it with a pull request.
+
+```mermaid
+flowchart LR
+    A[Pull main] --> B[New branch] --> C[Edit] --> D[Run the tests] --> E[Commit] --> F[Push the branch]
+    F --> G[Pull request] --> H[Review] --> I[Merge to main] --> A
+```
+
+**Once, after cloning:** tell Git who you are. GitHub's private address keeps your email out of public commits: find yours at
+[github.com/settings/emails](https://github.com/settings/emails).
+
+```powershell
+git config user.name "Your Name"
+git config user.email "ID+username@users.noreply.github.com"
+```
+
+**1. Pull the newest code**
+
+```powershell
+git switch main
+git pull --ff-only
+```
+
+**2. Start a branch** (a short name for the change)
+
+```powershell
+git switch -c fix-date-reading
+```
+
+**3. Edit, and try it.** Add a test for what you change. Where things are: [Folder layout](#folder-layout).
+
+```powershell
+.\.venv\Scripts\python.exe run_app.py
+.\.venv\Scripts\python.exe -m pytest
+```
+
+**4. Commit** (look at what is included first)
+
+```powershell
+git status
+git add -A
+git commit -m "Read dates such as next Monday correctly"
+```
+
+**5. Push the branch.** The first push opens a browser window to sign in to GitHub.
+
+```powershell
+git push -u origin fix-date-reading
+```
+
+**6. Open a pull request.** GitHub shows **Compare & pull request** on the repository page. After review, press **Merge**.
+
+**7. Clean up and carry on**
+
+```powershell
+git switch main
+git pull --ff-only
+git branch -d fix-date-reading
+```
+
+**main moved on while you were working?** Bring it into your branch, test, and push again:
+
+```powershell
+git fetch origin
+git merge origin/main
+.\.venv\Scripts\python.exe -m pytest
+git push
+```
+
+If Git reports a conflict, open the named files, keep the right lines between `<<<<<<<` and `>>>>>>>`, remove the markers, then
+`git add -A` and `git commit`.
+
+**Never commit** anything from `data\` or `models\`, recordings, real customers' names or numbers, passwords or keys.
+`.gitignore` keeps `data\` and `models\` out; do not force them in with `git add -f`. Never force-push to `main`.
 
 ## Folder layout
 
 ```
-collector\        the app's source code (GUI, call engine, speech, LLM, guardrails)
-tests\            733 tests (no models or audio needed)
-scripts\          build_exe.ps1 (builds the .exe), make_caller_pictures.py
-assets\           caller pictures and the app icon
-models\           llm\ (Qwen .gguf), whisper\ (speech recognition), piper\ (voices)
-data\             customers, call history, recordings, app.log
+collector\        the app's source code
+  gui.py            the window                      engine.py        one call: sound in, sound out
+  session.py        the conversation, turn by turn  prompt.py        what the model is told
+  negotiation.py    amounts and dates, in code      guardrails.py    what may never be said, signals
+  phonetic.py       words by sound                  tools.py         promise to pay, link, hand-over
+  stt*.py  tts.py   speech in, speech out           llm.py           Qwen through llama.cpp
+  video_call.py     talking face                    video_look.py    how the picture looks
+  phone_link.py     join from a phone               whatsapp_link.py WhatsApp demo calls
+tests\            733 tests
+scripts\          get_llm.ps1 (language model), build_exe.ps1 (the .exe), picture makers
+video\engine\     the talking-face helper (its own Python)
+voice\engine\     the extra-voices helper (its own Python)
+native\           how to build Whisper for the graphics card
+assets\           pictures and icon
+docs\images\      the pictures above
 config.yaml       all settings
 run_app.py        starts the app
+models\  data\    made on your PC, never committed
 ```
+
+The work is split so each part runs where it is fastest:
+
+| Part | What | Runs on |
+|---|---|---|
+| Brain | Qwen3 4B Instruct 2507 (`models\llm\`), loaded inside the app with llama.cpp | Graphics card (Vulkan), or CPU |
+| Ears | Whisper large-v3-turbo through whisper.cpp; faster-whisper `small` as backup and language check | Graphics card; CPU |
+| Mouth | Piper voices, male and female | CPU |
+| Face | Ditto talking head | Graphics card (PyTorch) |
 
 ## The flow
 
@@ -111,8 +309,7 @@ to real people (for example the FCC ruling on AI voices and the TCPA), not a sty
 ## Recordings (to find errors)
 
 Every call is saved in `data\recordings\<date>_<customer>_<id>\` (open it with the **Recordings** button):
-`customer.wav` and `agent.wav` (the whole call), `utt_01.wav ...` (each piece of speech exactly as it went into speech
-recognition, so a wrongly heard word can be replayed), `timeline.jsonl` (what was heard, how long recognition and the
+`call.m4a`, or `call.mp4` on a video call (the whole call, both voices, in one compressed file), `timeline.jsonl` (what was heard, how long recognition and the
 model took, the model's raw output, blocked sentences, tools, language switches, errors) and `call.txt` (readable).
 Turn it off with `calling.record_calls: false`. The agent already tells the customer the call is recorded.
 
